@@ -1,0 +1,38 @@
+{% extends 'shop/base.html' %}
+    
+{% block content %}
+  <div class="d-flex align-items-center mb-4 p-3 bg-light rounded">
+    
+    <h1 class="mb-0">Category: {{ category.name }}</h1>
+  </div>
+  <hr>
+      
+  <div class="row">
+    {% for listing in listings %}
+    <div class="col-md-4 mb-4">
+      <div class="card h-100">
+        
+        {% if listing.card.image_url %}
+          <img src="{{ listing.card.image_url }}" class="card-img-top" alt="{{ listing.card.name }}">
+        {% endif %}
+
+        <div class="card-body">
+          <h5 class="card-title">{{ listing.card.name }}</h5>
+          <p class="card-text">Price: ${{ listing.price }}</p>
+          <a href="{% url 'listing_detail' listing.pk %}" class="btn btn-primary">View Details</a>
+          {% if not user.is_staff %}
+            <form action="{% url 'buy_listing' listing.pk %}" method="POST" style="display: inline; margin-left: 5px;">
+          {% csrf_token %}
+             <button type="submit" class="btn btn-success btn-sm">Purchase</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col">
+      <p>There are no cards for sale in this category right now.</p>
+    </div>
+    {% endfor %}
+  </div>
+{% endblock %}

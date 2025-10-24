@@ -1,0 +1,40 @@
+{% extends 'shop/base.html' %}
+{% block content %}
+
+  <div class="mb-4 p-3 bg-light rounded">
+    <h4>Browse by Category</h4>
+    {% for cat in categories %}
+      <a href="{% url 'view_category' cat.slug %}" class="btn btn-outline-primary m-1">{{ cat.name }}</a>
+    {% empty %}
+      <p>No categories have been set up yet.</p>
+    {% endfor %}
+  </div>
+
+  <h2>Latest Listings</h2>
+{% comment %} {% endblock %}
+{% block content %} {% endcomment %}
+  <h1>Available Cards</h1>
+  <div class="row">
+    {% for listing in listings %}
+    <div class="col-md-4">
+      <div class="card mb-4">
+        <img src="{{ listing.card.image_url }}" class="card-img-top" alt="{{ listing.card.name }}">
+        <div class="card-body">
+          <h5 class="card-title">{{ listing.card.name }}</h5>
+          <p class="card-text">Price: ${{ listing.price }}</p>
+          <p class="card-text">Condition: {{ listing.get_condition_display }}</p>
+          <a href="#" class="btn btn-primary">View Details</a>
+          {% if not user.is_staff %}
+            <form action="{% url 'buy_listing' listing.pk %}" method="POST" style="display: inline; margin-left: 5px;">
+            {% csrf_token %}
+              <button type="submit" class="btn btn-success btn-sm">Purchase</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <p>No cards are currently for sale.</p>
+    {% endfor %}
+  </div>
+{% endblock %}
