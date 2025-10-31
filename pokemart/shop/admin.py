@@ -4,7 +4,8 @@ from django.contrib import admin
 from .models import Card, Listing, Order, Review, Complaint, Category # Add Category
 
 class ListingAdmin(admin.ModelAdmin):
-    list_display = ('card', 'seller', 'price', 'condition', 'is_sold', 'created_at')
+    filter_horizontal = ('cards',)
+    list_display = ('name', 'seller', 'price', 'condition', 'is_sold', 'created_at')
     list_filter = ('is_sold', 'condition')
     search_fields = ('card__name', 'seller__username')
 
@@ -47,3 +48,7 @@ class CardAdmin(admin.ModelAdmin):
     list_display = ('name', 'rarity', 'category') # Add category to the list view
     list_filter = ('category', 'rarity')
     search_fields = ('name',)
+# shop/admin.py
+from .models import Event # Add Event
+
+admin.site.register(Event) # Register the new model

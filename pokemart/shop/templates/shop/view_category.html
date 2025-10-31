@@ -1,6 +1,7 @@
 {% extends 'shop/base.html' %}
     
 {% block content %}
+  <a href="javascript:history.back()" class="btn btn-secondary mb-3">← Go Back</a>
   <div class="d-flex align-items-center mb-4 p-3 bg-light rounded">
     
     <h1 class="mb-0">Category: {{ category.name }}</h1>
@@ -9,26 +10,33 @@
       
   <div class="row">
     {% for listing in listings %}
-    <div class="col-md-4 mb-4">
-      <div class="card h-100">
-        
-        {% if listing.card.image_url %}
-          <img src="{{ listing.card.image_url }}" class="card-img-top" alt="{{ listing.card.name }}">
-        {% endif %}
+   <div class="col-md-4 mb-4">
+  <div class="card h-100">
 
-        <div class="card-body">
-          <h5 class="card-title">{{ listing.card.name }}</h5>
-          <p class="card-text">Price: ${{ listing.price }}</p>
-          <a href="{% url 'listing_detail' listing.pk %}" class="btn btn-primary">View Details</a>
-          {% if not user.is_staff %}
-            <form action="{% url 'buy_listing' listing.pk %}" method="POST" style="display: inline; margin-left: 5px;">
-          {% csrf_token %}
-             <button type="submit" class="btn btn-success btn-sm">Purchase</button>
-            </form>
-          {% endif %}
-        </div>
+    {% if listing.cards.first.image_url %}
+      <img src="{{ listing.cards.first.image_url }}" class="card-img-top" alt="{{ listing.cards.first.name }}">
+    {% else %}
+      <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+        <p class="text-muted">No Image</p>
+      </div>
+    {% endif %}
+
+    <div class="card-body">
+      <h5 class="card-title">{{ listing.name }}</h5>
+      <p class="card-text">Price: ₹{{ listing.price }}</p>
+
+      <div class="d-flex gap-2">
+        <a href="{% url 'listing_detail' listing.pk %}" class="btn btn-primary btn-sm">View Details</a>
+        {% if not user.is_staff %}
+        <form action="{% url 'buy_listing' listing.pk %}" method="POST">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-sm">Purchase</button>
+        </form>
+        {% endif %}
       </div>
     </div>
+  </div>
+</div>
     {% empty %}
     <div class="col">
       <p>There are no cards for sale in this category right now.</p>

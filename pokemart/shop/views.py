@@ -4,12 +4,12 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib import messages
-# shop/views.py
-from .models import Listing # Add Listing to imports
-from .models import Card # Make sure Card is imported
+from django.contrib.auth.decorators import login_required
+from .models import Listing, Card, Category, Event, Order
 from .decorators import admin_required 
-from django.shortcuts import get_object_or_404 # Import this
-from .forms import ListingForm, CardForm # Import CardForm
+from django.shortcuts import get_object_or_404
+from .forms import ListingForm, CardForm
+from django.utils import timezone
 # Import our new decorator
 from .forms import ListingForm # Make sure ListingForm is imported
 from .models import Listing # Make sure Listing is imported
@@ -121,6 +121,7 @@ def sell_card_view(request):
             listing = form.save(commit=False)
             listing.seller = request.user
             listing.save()
+            form.save_m2m()
             messages.success(request, 'Your card has been listed for sale!')
             return redirect('home')
     else:
@@ -137,7 +138,7 @@ def view_category_view(request, category_slug):
     category = get_object_or_404(Category, slug=category_slug)
 
     # Get all active listings where the card belongs to this category
-    listings = Listing.objects.filter(card__category=category, is_sold=False)
+    listings = Listing.objects.filter(cards__category=category, is_sold=False).distinct()
 
     context = {
         'category': category,
@@ -200,8 +201,74 @@ def buy_listing_view(request, pk):
         listing.save()
         Order.objects.create(listing=listing, buyer=request.user) # Create an order record
         
-        messages.success(request, f"You have successfully purchased {listing.card.name}!")
-        return redirect('home') # Redirect to homepage after purchase
+        messages.success(request, f"You have successfully purchased {listing.name}!")
+        
+        # --- FIX #2: Redirect to the user's profile ---
+        return redirect('profile', username=request.user.username)
     else:
         # If someone tries to access this URL directly (with GET), just redirect them
         return redirect('listing_detail', pk=pk)
+    
+# shop/views.py
+from django.contrib.auth.models import User # Make sure User is imported
+from .models import Listing, Category # Make sure Listing is imported
+from .models import Listing, Category, Order # Make sure Order is imported
+
+def profile_view(request, username):
+    profile_user = get_object_or_404(User, username=username)
+    listings = Listing.objects.filter(seller=profile_user, is_sold=False).order_by('-created_at')
+    purchase_history = Order.objects.filter(buyer=profile_user).order_by('-ordered_at')
+
+    # --- ADD THIS LINE ---
+    applied_events = profile_user.attended_events.all().order_by('-event_date')
+
+    context = {
+        'profile_user': profile_user,
+        'listings': listings,
+        'purchase_history': purchase_history,
+        'applied_events': applied_events, # Pass events to template
+    }
+    return render(request, 'shop/profile.html', context)
+
+# shop/views.py
+from .models import Event # Import Event
+from django.utils import timezone # To show upcoming events
+
+def event_list_view(request):
+    # Get all upcoming events
+    events = Event.objects.filter(event_date__gte=timezone.now()).order_by('event_date')
+    context = {
+        'events': events
+    }
+    return render(request, 'shop/event_list.html', context)
+
+def event_detail_view(request, pk):
+    event = get_object_or_404(Event, pk=pk)
+
+    # Check if the current user has already applied
+    is_participant = False
+    if request.user.is_authenticated:
+        is_participant = event.participants.filter(pk=request.user.pk).exists()
+
+    context = {
+        'event': event,
+        'is_participant': is_participant
+    }
+    return render(request, 'shop/event_detail.html', context)
+
+# shop/views.py
+from django.contrib.auth.decorators import login_required
+
+@login_required # This decorator handles non-logged-in users
+def event_apply_view(request, pk):
+    event = get_object_or_404(Event, pk=pk)
+
+    # Only allow POST requests for this action
+    if request.method == 'POST':
+        # Add the current user to the list of participants
+        event.participants.add(request.user)
+        messages.success(request, f"You have successfully applied for {event.title}!")
+
+    # Redirect back to the event detail page
+    return redirect('event_detail', pk=pk)
+

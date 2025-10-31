@@ -42,7 +42,12 @@ class Listing(models.Model):
         ('LP', 'Lightly Played'),
         ('HP', 'Heavily Played'),
     ]
-    card = models.ForeignKey(Card, on_delete=models.CASCADE)
+    name = models.CharField(max_length=200, help_text="e.g., 'Mint Charizard V' or 'Kanto Starter Pack'")
+    
+    # CHANGE THIS FIELD:
+    # From: card = models.ForeignKey(Card, on_delete=models.CASCADE)
+    # To:
+    cards = models.ManyToManyField(Card, related_name="listings")
     seller = models.ForeignKey(User, on_delete=models.CASCADE)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     condition = models.CharField(max_length=2, choices=CONDITION_CHOICES)
@@ -50,8 +55,7 @@ class Listing(models.Model):
     is_sold = models.BooleanField(default=False)
 
     def __str__(self):
-        return f"Listing for {self.card.name} by {self.seller.username}"
-
+        return f"Listing: {self.name} by {self.seller.username}"
 # Model to track a completed purchase
 class Order(models.Model):
     listing = models.OneToOneField(Listing, on_delete=models.CASCADE)
@@ -85,3 +89,21 @@ class Complaint(models.Model):
         return f"Complaint: '{self.subject}' by {self.user.username}"
 
 # Create your models here.
+# shop/models.py
+from django.db import models
+from django.contrib.auth.models import User
+# ... other models
+
+class Event(models.Model):
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    event_date = models.DateTimeField()
+    location = models.CharField(max_length=200, default="Online")
+    entry_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+
+    # This links Users to Events.
+    # A user can attend many events, and an event can have many participants.
+    participants = models.ManyToManyField(User, related_name='attended_events', blank=True)
+
+    def __str__(self):
+        return self.title

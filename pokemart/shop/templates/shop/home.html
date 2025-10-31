@@ -16,23 +16,32 @@
   <h1>Available Cards</h1>
   <div class="row">
     {% for listing in listings %}
-    <div class="col-md-4">
-      <div class="card mb-4">
-        <img src="{{ listing.card.image_url }}" class="card-img-top" alt="{{ listing.card.name }}">
-        <div class="card-body">
-          <h5 class="card-title">{{ listing.card.name }}</h5>
-          <p class="card-text">Price: ${{ listing.price }}</p>
-          <p class="card-text">Condition: {{ listing.get_condition_display }}</p>
-          <a href="#" class="btn btn-primary">View Details</a>
-          {% if not user.is_staff %}
-            <form action="{% url 'buy_listing' listing.pk %}" method="POST" style="display: inline; margin-left: 5px;">
+    <div class="col-md-4 mb-4">
+  <div class="card h-100">
+
+    {% if listing.cards.first.image_url %}
+      <img src="{{ listing.cards.first.image_url }}" class="card-img-top" alt="{{ listing.cards.first.name }}">
+    {% else %}
+      <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+        <p class="text-muted">No Image</p>
+      </div>
+    {% endif %}
+
+    <div class="card-body">
+      <h5 class="card-title">{{ listing.name }}</h5>
+        <p class="card-text">Price: ₹{{ listing.price }}</p>
+      <div class="d-flex gap-2">
+        <a href="{% url 'listing_detail' listing.pk %}" class="btn btn-primary btn-sm">View Details</a>
+        {% if not user.is_staff %}
+        <form action="{% url 'buy_listing' listing.pk %}" method="POST">
             {% csrf_token %}
-              <button type="submit" class="btn btn-success btn-sm">Purchase</button>
-            </form>
-          {% endif %}
-        </div>
+            <button type="submit" class="btn btn-success btn-sm">Purchase</button>
+        </form>
+        {% endif %}
       </div>
     </div>
+  </div>
+</div>
     {% empty %}
     <p>No cards are currently for sale.</p>
     {% endfor %}

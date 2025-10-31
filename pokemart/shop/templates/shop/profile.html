@@ -1,0 +1,61 @@
+{% extends 'shop/base.html' %}
+
+{% block content %}
+  <a href="javascript:history.back()" class="btn btn-secondary mb-3">← Go Back</a>
+  <div class="mb-4 p-4 bg-light rounded">
+    <h2 class="display-4">{{ profile_user.username }}'s Profile</h2>
+    <p class="lead">Member since: {{ profile_user.date_joined|date:"F j, Y" }}</p>
+  </div>
+
+  <hr>
+
+  {% if user == profile_user %}
+    <h3>Your Purchase History</h3>
+    <div class="list-group mb-4">
+      {% for order in purchase_history %}
+        <a href="{% url 'listing_detail' order.listing.pk %}" class="list-group-item list-group-item-action">
+          <div class="d-flex w-100 justify-content-between">
+            <h5 class="mb-1">{{ order.listing.name }}</h5>
+            <small>Purchased on: {{ order.ordered_at|date:"F j, Y" }}</small>
+          </div>
+          <p class="mb-1">Price: ₹{{ order.listing.price }}</p>
+        </a>
+      {% empty %}
+        <div class="list-group-item">
+          <p class="mb-0">You have not purchased any items yet.</p>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% if user == profile_user %}
+  <h3 class="mt-5">Your Applied-For Events</h3>
+  <div class="list-group mb-4">
+    {% for event in applied_events %}
+      <a href="{% url 'event_detail' event.pk %}" class="list-group-item list-group-item-action">
+        <div class="d-flex w-100 justify-content-between">
+          <h5 class="mb-1">{{ event.title }}</h5>
+          <small>Event Date: {{ event.event_date|date:"F j, Y" }}</small>
+        </div>
+      </a>
+    {% empty %}
+      <div class="list-group-item">
+        <p class="mb-0">You have not applied for any events yet.</p>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+  
+  
+  <h3>{{ profile_user.username }}'s Active Listings</h3>
+  
+  <div class="row mt-3">
+    {% for listing in listings %}
+      <div class="col-md-4 mb-4">
+        </div>
+    {% empty %}
+      <div class="col">
+        <p>{{ profile_user.username }} has no active listings.</p>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

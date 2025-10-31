@@ -6,9 +6,10 @@ from .models import Listing, Card ,Category# 👈 Make sure to import your model
 class ListingForm(forms.ModelForm):
     class Meta:
         model = Listing
-        fields = ['card', 'price', 'condition']
+        fields = ['name','cards', 'price', 'condition']
         widgets = {
-            'card': forms.Select(attrs={'class': 'form-control'}),
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'cards': forms.SelectMultiple(attrs={'class': 'form-control', 'size': '10'}),
             'price': forms.NumberInput(attrs={'class': 'form-control'}),
             'condition': forms.Select(attrs={'class': 'form-control'}),
         }
