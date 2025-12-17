@@ -1,0 +1,84 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Complaints - Pokemart Admin{% endblock %}
+{% block page_title %}Manage Complaints{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <span>Complaints</span>
+    </div>
+    <div class="card-body">
+        <div class="search-box">
+            <form method="get" style="display: flex; gap: 10px; width: 100%;">
+                <input type="text" name="q" class="form-control" placeholder="Search complaints..." value="{{ search_query }}">
+                <select name="resolved" class="form-select" style="max-width: 150px;">
+                    <option value="">All</option>
+                    <option value="false">Unresolved</option>
+                    <option value="true">Resolved</option>
+                </select>
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+        
+        {% if complaints %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>User</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for complaint in complaints %}
+                            <tr>
+                                <td>{{ complaint.subject }}</td>
+                                <td>{{ complaint.user.username }}</td>
+                                <td>{{ complaint.created_at|date:"M d, Y" }}</td>
+                                <td>
+                                    {% if complaint.is_resolved %}
+                                        <span class="badge bg-success">Resolved</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Unresolved</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group-action">
+                                        <a href="{% url 'dashboard:complaint_edit' complaint.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                                        <a href="{% url 'dashboard:complaint_delete' complaint.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if complaints.has_other_pages %}
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        {% if complaints.has_previous %}
+                            <li class="page-item"><a class="page-link" href="?page=1">First</a></li>
+                            <li class="page-item"><a class="page-link" href="?page={{ complaints.previous_page_number }}">Previous</a></li>
+                        {% endif %}
+                        
+                        <li class="page-item active"><a class="page-link" href="#">Page {{ complaints.number }} of {{ complaints.paginator.num_pages }}</a></li>
+                        
+                        {% if complaints.has_next %}
+                            <li class="page-item"><a class="page-link" href="?page={{ complaints.next_page_number }}">Next</a></li>
+                            <li class="page-item"><a class="page-link" href="?page={{ complaints.paginator.num_pages }}">Last</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info">No complaints found.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

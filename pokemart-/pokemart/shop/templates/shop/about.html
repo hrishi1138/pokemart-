@@ -1,0 +1,33 @@
+{% extends 'shop/base.html' %}
+
+{% block content %}
+<div class="jumbotron">
+  <h1 class="display-4">About PokéMart 🃏</h1>
+  <p class="lead">Your trusted marketplace for buying and selling Pokémon Trading Cards.</p>
+  <hr class="my-4">
+  <p>PokéMart was founded by fans, for fans. We believe that collecting Pokémon cards should be a fun, safe, and accessible experience for everyone, from seasoned collectors to new trainers just starting their journey.</p>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <h3>Our Mission</h3>
+    <p>Our mission is to create a vibrant and secure community where members can confidently trade, sell, and purchase cards. We are committed to authenticity, fair pricing, and providing an exceptional user experience. We handle the platform so you can focus on what matters most: catching 'em all!</p>
+  </div>
+  <div class="col-md-6">
+    <h3>Why Choose Us?</h3>
+    <ul>
+      <li><strong>Verified Sellers:</strong> A community built on trust and reputation.</li>
+      <li><strong>Secure Transactions:</strong> Peace of mind with every purchase.</li>
+      <li><strong>Vast Collection:</strong> From base set classics to the latest expansions.</li>
+      <li><strong>Passionate Community:</strong> Connect with fellow collectors and fans.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="text-center mt-5">
+  <h2>Ready to start your collection?</h2>
+  <p>Join our community today or browse the latest listings!</p>
+  <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Create an Account</a>
+  <a href="{% url 'home' %}" class="btn btn-secondary btn-lg">Browse Cards</a>
+</div>
+{% endblock %}

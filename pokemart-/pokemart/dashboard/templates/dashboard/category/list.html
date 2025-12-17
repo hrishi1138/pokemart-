@@ -1,0 +1,74 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Categories - Pokemart Admin{% endblock %}
+{% block page_title %}Manage Categories{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span>Categories</span>
+            <a href="{% url 'dashboard:category_add' %}" class="btn btn-primary btn-sm">+ Add Category</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="search-box">
+            <form method="get" style="display: flex; gap: 10px; width: 100%;">
+                <input type="text" name="q" class="form-control" placeholder="Search categories..." value="{{ search_query }}">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+        
+        {% if categories %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Slug</th>
+                            <th>Cards Count</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for category in categories %}
+                            <tr>
+                                <td>{{ category.name }}</td>
+                                <td><code>{{ category.slug }}</code></td>
+                                <td><span class="badge bg-info">{{ category.cards.count }}</span></td>
+                                <td>
+                                    <div class="btn-group-action">
+                                        <a href="{% url 'dashboard:category_edit' category.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                                        <a href="{% url 'dashboard:category_delete' category.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if categories.has_other_pages %}
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        {% if categories.has_previous %}
+                            <li class="page-item"><a class="page-link" href="?page=1">First</a></li>
+                            <li class="page-item"><a class="page-link" href="?page={{ categories.previous_page_number }}">Previous</a></li>
+                        {% endif %}
+                        
+                        <li class="page-item active"><a class="page-link" href="#">Page {{ categories.number }} of {{ categories.paginator.num_pages }}</a></li>
+                        
+                        {% if categories.has_next %}
+                            <li class="page-item"><a class="page-link" href="?page={{ categories.next_page_number }}">Next</a></li>
+                            <li class="page-item"><a class="page-link" href="?page={{ categories.paginator.num_pages }}">Last</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info">No categories found. <a href="{% url 'dashboard:category_add' %}">Add one now</a></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
