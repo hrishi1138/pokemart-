@@ -5,7 +5,7 @@ from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from .models import Listing, Card, Category, Event, Order
+from .models import Listing, Card, Category, Event, Order, WebsiteReview
 from .decorators import admin_required 
 from django.shortcuts import get_object_or_404
 from .forms import ListingForm, CardForm
@@ -15,6 +15,7 @@ from .forms import ListingForm # Make sure ListingForm is imported
 from .models import Listing # Make sure Listing is imported
 from django.contrib.auth.decorators import login_required
 from .models import Listing, Order
+from dashboard.forms import WebsiteReviewForm
 
 
 def register_view(request):
@@ -54,7 +55,9 @@ def home_view(request):
     return render(request, 'shop/home.html', {'listings': listings})
 
 def about_view(request):
-    return render(request, 'shop/about.html')
+    # Show the 5 most recent reviews (ordered by created_at)
+    reviews = WebsiteReview.objects.all()[:5]
+    return render(request, 'shop/about.html', {'reviews': reviews})
 # shop/views.py
 
 
@@ -235,8 +238,8 @@ from .models import Event # Import Event
 from django.utils import timezone # To show upcoming events
 
 def event_list_view(request):
-    # Get all upcoming events
-    events = Event.objects.filter(event_date__gte=timezone.now()).order_by('event_date')
+    # Get all events (upcoming and past) ordered by date
+    events = Event.objects.all().order_by('-event_date')
     context = {
         'events': events
     }
@@ -271,4 +274,21 @@ def event_apply_view(request, pk):
 
     # Redirect back to the event detail page
     return redirect('event_detail', pk=pk)
+
+
+@login_required
+def website_review_create_view(request):
+    """Create a new website review."""
+    if request.method == 'POST':
+        form = WebsiteReviewForm(request.POST)
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.user = request.user
+            review.save()
+            messages.success(request, 'Thank you for your review! We appreciate your feedback.')
+            return redirect('about')
+    else:
+        form = WebsiteReviewForm()
+    
+    return render(request, 'shop/website_review_form.html', {'form': form})
 

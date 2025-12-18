@@ -1,0 +1,138 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Website Reviews{% endblock %}
+
+{% block content %}
+<div class="content-header mb-4">
+    <h1>Website Reviews</h1>
+    <p class="text-muted">Manage user feedback about your website</p>
+</div>
+
+{% if messages %}
+    <div class="alert-container">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<!-- Search Bar -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="q" class="form-control" placeholder="Search by username or description..." value="{{ search_query }}">
+            <button type="submit" class="btn btn-primary">Search</button>
+            {% if search_query %}
+                <a href="{% url 'dashboard:website_review_list' %}" class="btn btn-secondary">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<!-- Reviews List -->
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>User</th>
+                    <th>Rating</th>
+                    <th>Description</th>
+                    <th>Admin Reply</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for review in reviews %}
+                    <tr>
+                        <td>
+                            <strong>{{ review.user.username }}</strong>
+                            <br>
+                            <small class="text-muted">{{ review.user.email }}</small>
+                        </td>
+                        <td>
+                            {% if review.rating == 5 %}
+                                <span class="badge bg-success">⭐⭐⭐⭐⭐ 5.0</span>
+                            {% elif review.rating == 4 %}
+                                <span class="badge bg-success">⭐⭐⭐⭐ 4.0</span>
+                            {% elif review.rating == 3 %}
+                                <span class="badge bg-info">⭐⭐⭐ 3.0</span>
+                            {% elif review.rating == 2 %}
+                                <span class="badge bg-warning">⭐⭐ 2.0</span>
+                            {% else %}
+                                <span class="badge bg-danger">⭐ 1.0</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="max-width: 250px; overflow: hidden; text-overflow: ellipsis;">
+                                {{ review.description|truncatewords:15 }}
+                            </div>
+                        </td>
+                        <td>
+                            {% if review.admin_reply %}
+                                <small class="text-success">✓ Replied</small>
+                            {% else %}
+                                <small class="text-muted">—</small>
+                            {% endif %}
+                        </td>
+                        <td><small>{{ review.created_at|date:"M d, Y" }}</small></td>
+                        <td>
+                            <a href="{% url 'dashboard:website_review_reply' review.pk %}" class="btn btn-sm btn-info" title="Reply">
+                                <i class="bi bi-reply"></i> Reply
+                            </a>
+                            <a href="{% url 'dashboard:website_review_delete' review.pk %}" class="btn btn-sm btn-danger" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            No reviews found.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if reviews.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if reviews.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if search_query %}&q={{ search_query }}{% endif %}">First</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ reviews.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">Previous</a>
+                </li>
+            {% endif %}
+
+            {% for num in reviews.paginator.page_range %}
+                {% if reviews.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% elif num > reviews.number|add:'-3' and num < reviews.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if reviews.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ reviews.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">Next</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ reviews.paginator.num_pages }}{% if search_query %}&q={{ search_query }}{% endif %}">Last</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

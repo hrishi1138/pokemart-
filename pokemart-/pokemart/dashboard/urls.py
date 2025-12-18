@@ -43,4 +43,9 @@ urlpatterns = [
     
     # User URLs
     path('users/', views.user_list, name='user_list'),
+    
+    # Website Review URLs
+    path('website-reviews/', views.website_review_list, name='website_review_list'),
+    path('website-reviews/<int:pk>/reply/', views.website_review_reply, name='website_review_reply'),
+    path('website-reviews/<int:pk>/delete/', views.website_review_delete, name='website_review_delete'),
 ]

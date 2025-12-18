@@ -107,3 +107,20 @@ class Event(models.Model):
 
     def __str__(self):
         return self.title
+
+
+# Model for Website Reviews
+class WebsiteReview(models.Model):
+    RATING_CHOICES = [(i, str(i)) for i in range(0, 6)]  # 0 to 5 stars
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='website_reviews')
+    rating = models.IntegerField(choices=RATING_CHOICES)
+    description = models.TextField(help_text="Share your experience with our website")
+    admin_reply = models.TextField(blank=True, null=True, help_text="Admin response to the review")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    def __str__(self):
+        return f"Website Review by {self.user.username} - {self.rating} stars"
+    
+    class Meta:
+        ordering = ['-created_at']

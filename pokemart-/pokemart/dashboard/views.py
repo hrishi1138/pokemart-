@@ -3,9 +3,9 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q
-from shop.models import Card, Category, Listing, Order, Review, Complaint, Event
+from shop.models import Card, Category, Listing, Order, Review, Complaint, Event, WebsiteReview
 from django.contrib.auth.models import User
-from .forms import CardForm, CategoryForm, ListingForm, EventForm, ComplaintForm, ReviewForm
+from .forms import CardForm, CategoryForm, ListingForm, EventForm, ComplaintForm, ReviewForm, WebsiteReviewForm, WebsiteReviewReplyForm
 
 
 def staff_required(user):
@@ -412,3 +412,53 @@ def user_list(request):
     users = paginator.get_page(page)
     
     return render(request, 'dashboard/user/list.html', {'users': users, 'search_query': search_query})
+
+
+# ============ WEBSITE REVIEW VIEWS ============
+@login_required
+@user_passes_test(staff_required)
+def website_review_list(request):
+    """List all website reviews."""
+    reviews = WebsiteReview.objects.all()
+    search_query = request.GET.get('q', '')
+    
+    if search_query:
+        reviews = reviews.filter(Q(user__username__icontains=search_query) | Q(description__icontains=search_query))
+    
+    paginator = Paginator(reviews, 10)
+    page = request.GET.get('page')
+    reviews = paginator.get_page(page)
+    
+    return render(request, 'dashboard/website_review/list.html', {'reviews': reviews, 'search_query': search_query})
+
+
+@login_required
+@user_passes_test(staff_required)
+def website_review_reply(request, pk):
+    """Admin reply to a website review."""
+    review = get_object_or_404(WebsiteReview, pk=pk)
+    
+    if request.method == 'POST':
+        form = WebsiteReviewReplyForm(request.POST, instance=review)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Reply sent successfully!')
+            return redirect('dashboard:website_review_list')
+    else:
+        form = WebsiteReviewReplyForm(instance=review)
+    
+    return render(request, 'dashboard/website_review/reply.html', {'form': form, 'review': review})
+
+
+@login_required
+@user_passes_test(staff_required)
+def website_review_delete(request, pk):
+    """Delete a website review."""
+    review = get_object_or_404(WebsiteReview, pk=pk)
+    
+    if request.method == 'POST':
+        review.delete()
+        messages.success(request, 'Review deleted successfully!')
+        return redirect('dashboard:website_review_list')
+    
+    return render(request, 'dashboard/confirm_delete.html', {'object': review, 'object_type': 'Website Review'})

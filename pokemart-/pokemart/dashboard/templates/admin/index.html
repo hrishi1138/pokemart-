@@ -169,16 +169,6 @@
             </div>
         </div>
 
-        <!-- Reviews Card -->
-        <div class="dashboard-card">
-            <h2>{% trans "Reviews" %}</h2>
-            <div class="stat-number">{{ total_reviews }}</div>
-            <div class="stat-label">{% trans "Total reviews" %}</div>
-            <div class="dashboard-actions">
-                <a href="{% url 'dashboard:review_list' %}">{% trans "Manage Reviews" %}</a>
-            </div>
-        </div>
-
         <!-- Events Card -->
         <div class="dashboard-card">
             <h2>{% trans "Events" %}</h2>
@@ -190,13 +180,12 @@
             </div>
         </div>
 
-        <!-- Complaints Card -->
+        <!-- Website Reviews Card -->
         <div class="dashboard-card">
-            <h2>{% trans "Complaints" %}</h2>
-            <div class="stat-number">{{ unresolved_complaints }}</div>
-            <div class="stat-label">{% trans "Unresolved complaints" %}</div>
+            <h2>{% trans "Website Reviews" %}</h2>
+            <div class="stat-label">{% trans "User feedback about Pokemart" %}</div>
             <div class="dashboard-actions">
-                <a href="{% url 'dashboard:complaint_list' %}">{% trans "View Complaints" %}</a>
+                <a href="{% url 'dashboard:website_review_list' %}">{% trans "Manage Reviews" %}</a>
             </div>
         </div>
     </div>

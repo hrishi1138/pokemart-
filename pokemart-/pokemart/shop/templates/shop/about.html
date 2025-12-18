@@ -24,10 +24,95 @@
   </div>
 </div>
 
+<!-- Website Reviews Section -->
+<div class="mt-5 pt-5 border-top">
+  <h2 class="mb-4">What Our Users Say</h2>
+  
+  {% if user.is_authenticated %}
+    <div class="mb-4">
+      <a href="{% url 'website_review_create' %}" class="btn btn-success btn-lg">
+        ⭐ Leave a Review
+      </a>
+    </div>
+  {% else %}
+    <div class="alert alert-info mb-4">
+      <strong>Want to share your feedback?</strong> 
+      <a href="{% url 'login' %}">Log in</a> or <a href="{% url 'register' %}">create an account</a> to leave a review.
+    </div>
+  {% endif %}
+
+  {% if reviews %}
+    <div class="row">
+      {% for review in reviews %}
+        <div class="col-md-6 col-lg-4 mb-4">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body">
+              <!-- Star Rating -->
+              <div class="mb-3">
+                {% if review.rating == 5 %}
+                  <span class="text-warning">⭐⭐⭐⭐⭐</span>
+                  <span class="badge bg-success">5.0</span>
+                {% elif review.rating == 4 %}
+                  <span class="text-warning">⭐⭐⭐⭐</span>
+                  <span class="badge bg-success">4.0</span>
+                {% elif review.rating == 3 %}
+                  <span class="text-warning">⭐⭐⭐</span>
+                  <span class="badge bg-info">3.0</span>
+                {% elif review.rating == 2 %}
+                  <span class="text-warning">⭐⭐</span>
+                  <span class="badge bg-warning">2.0</span>
+                {% else %}
+                  <span class="text-warning">⭐</span>
+                  <span class="badge bg-danger">1.0</span>
+                {% endif %}
+              </div>
+
+              <!-- User Review -->
+              <p class="card-text">{{ review.description }}</p>
+
+              <!-- User Info -->
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <small class="text-muted">
+                  <strong>{{ review.user.username }}</strong>
+                </small>
+                <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+              </div>
+
+              <!-- Admin Reply -->
+              {% if review.admin_reply %}
+                <div class="bg-light p-3 rounded mt-3 border-start border-4 border-primary">
+                  <small class="d-block mb-2 text-muted"><strong>Admin Reply:</strong></small>
+                  <small>{{ review.admin_reply }}</small>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-light text-center py-5">
+      <p class="mb-0 text-muted">No reviews yet. Be the first to share your experience!</p>
+    </div>
+  {% endif %}
+</div>
+
 <div class="text-center mt-5">
   <h2>Ready to start your collection?</h2>
   <p>Join our community today or browse the latest listings!</p>
   <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Create an Account</a>
   <a href="{% url 'home' %}" class="btn btn-secondary btn-lg">Browse Cards</a>
 </div>
+
+<style>
+  .card {
+    border: none;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1) !important;
+  }
+</style>
 {% endblock %}

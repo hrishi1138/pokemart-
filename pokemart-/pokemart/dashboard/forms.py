@@ -1,5 +1,5 @@
 from django import forms
-from shop.models import Card, Category, Listing, Event, Complaint, Review
+from shop.models import Card, Category, Listing, Event, Complaint, Review, WebsiteReview
 
 
 class CardForm(forms.ModelForm):
@@ -72,4 +72,23 @@ class ReviewForm(forms.ModelForm):
             'user': forms.Select(attrs={'class': 'form-control'}),
             'rating': forms.Select(attrs={'class': 'form-control'}),
             'comment': forms.Textarea(attrs={'class': 'form-control', 'placeholder': 'Review comment'}),
+        }
+
+
+class WebsiteReviewForm(forms.ModelForm):
+    class Meta:
+        model = WebsiteReview
+        fields = ['rating', 'description']
+        widgets = {
+            'rating': forms.Select(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'placeholder': 'Share your experience with our website...', 'rows': 5}),
+        }
+
+
+class WebsiteReviewReplyForm(forms.ModelForm):
+    class Meta:
+        model = WebsiteReview
+        fields = ['admin_reply']
+        widgets = {
+            'admin_reply': forms.Textarea(attrs={'class': 'form-control', 'placeholder': 'Admin reply...', 'rows': 4}),
         }

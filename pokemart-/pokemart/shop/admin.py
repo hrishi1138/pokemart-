@@ -1,7 +1,7 @@
 from django.contrib import admin
 # shop/admin.py
 from django.contrib import admin
-from .models import Card, Listing, Order, Review, Complaint, Category # Add Category
+from .models import Card, Listing, Order, Review, Complaint, Category, WebsiteReview # Add Category
 
 class ListingAdmin(admin.ModelAdmin):
     filter_horizontal = ('cards',)
@@ -22,6 +22,7 @@ admin.site.register(Listing, ListingAdmin)
 admin.site.register(Order, OrderAdmin)
 admin.site.register(Review)
 admin.site.register(Complaint, ComplaintAdmin)
+admin.site.register(WebsiteReview)
 # admin.site.register(Category)
 # shop/admin.py
 # from .models import Category
